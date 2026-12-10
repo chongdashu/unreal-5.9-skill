@@ -8,6 +8,7 @@ The following are © 2026 Chong-U Lim and are licensed under
 
 - the Rooftop Rally screenshot and gameplay clip in `.github/assets`
 - the One More Take screenshot and gameplay clip in `.github/assets`
+- the Sweeper Keeper and Six-Shot Sheriff gameplay clips in `.github/assets`
 - the VibeGameDev badge and banner in `.github/assets`
 
 For commercial use of any of these, get in touch via [vibegamedev.com](https://www.vibegamedev.com/).

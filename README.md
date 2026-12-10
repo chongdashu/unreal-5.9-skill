@@ -32,6 +32,8 @@ An **Agent Skill** in the open `SKILL.md` format, laid out for **Claude Code** (
 
 <img src=".github/assets/rooftop-rally.gif" alt="Rooftop Rally gameplay: a rally from the game camera, the crowd on the bleachers and the score going up" width="49%">
 <img src=".github/assets/one-more-take.gif" alt="One More Take gameplay: the stunt double runs a rain-soaked black-and-white street past explosions, the director calls CUT and the shot pulls back to the set in colour" width="49%">
+<img src=".github/assets/sweeper-keeper.gif" alt="Sweeper Keeper gameplay: the gardener's apprentice sweeps ginkgo leaves off a stone courtyard, waters a bed until the peonies bloom, then works under the moon" width="49%">
+<img src=".github/assets/six-shot-sheriff.gif" alt="Six-Shot Sheriff gameplay: a shot knocks a bandit's hat off and another shoots the gun from his hand, then a TNT keg goes off at the Iron-Hat Boss stop" width="49%">
 
 </div>
 
