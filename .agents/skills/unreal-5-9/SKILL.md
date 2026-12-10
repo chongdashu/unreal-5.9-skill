@@ -3,11 +3,11 @@ name: unreal-5-9
 description: "For projects on Unreal Engine 5.9 (on 5.8 use unreal-5-8). Build and ship a game from an AI agent through the built-in Unreal MCP plugin: the editor channel (.mcp.json, execute_python, the four meta-tools, relaunching after C++ changes on macOS), a game an agent can play and assert on (console-variable hooks, simulated keys, pads and fingers, probes, soaks), glTF characters, clips and sets, sockets, materials and lights from code, animation from C++, a canvas HUD and touch controls, sound and its mix, captures and frame-exact footage, sharing one editor and machine with the owner and other sessions, and packaging for Mac, Windows, iOS (TestFlight) and the web (Wasm, WebGPU). Use for any agentic Unreal session: unreal mcp, ModelContextProtocol, call_tool, execute_python, PythonScriptingTools, CaptureGameViewport, StartPIE, editor python, PIE screenshot, greybox, Tripo or Blender assets into Unreal, UAnimInstance proxy, safe area, BuildCookRun, Win64 package, iPhone build, App Store, Unreal web build."
 metadata:
   short-description: "Field lessons for building and shipping a UE 5.9 game with an agent over Unreal MCP."
-  version: 3.2.0
+  version: 3.4.0
   tested-against:
     unreal-engine: 5.9.0 (changelist 60351404, the launcher's install; Experimental Unreal MCP plugin, tool-search mode). The web build used a source checkout at tag 5.9.0-preview-1.
     os: macOS 26.6, Apple Silicon (M4 Max); an iPhone 15 Pro Max (iOS 26.6); Chrome 157; a Windows PC for the Win64 package
-    date: 2026-11-11 for the first game (3.1.0 and 3.1.1, 2026-11-12, renamed the skill and replaced the game's names with stand-ins; nothing was re-run). 3.2.0 adds a second game, built 2026-11-12 to 2026-11-17 for a game jam.
+    date: 2026-11-11 for the first game (3.1.0 and 3.1.1, 2026-11-12, renamed the skill and replaced the game's names with stand-ins; nothing was re-run). 3.2.0 adds a second game, built 2026-11-12 to 2026-11-17 for a game jam. 3.3.0 adds a third 5.9 game, built 2026-11-25 to 2026-12-02 (stylized look-dev, SingleLayerWater, live 3D SceneCapture2D portraits, 5x3 UI atlases, procedural levels, packaged Mac and mobile-fallback parity). 3.4.0 extends the third game through 2026-12-03 (WebGPU Shipping builds, browser/iframe cursor input, Shipping debug/map guards, silent-voice audio culling, Interchange slot matching, and mid-project display-name renames).
   earlier: named unreal-mcp up to 3.0.0. Its 1.0.0, field-tested on UE 5.8 (2026-09-09), is now the separate skill unreal-5-8. Lessons kept from it that were not re-run on 5.9 are marked "5.8"; see references/from-5.8.md.
 ---
 
@@ -15,7 +15,7 @@ metadata:
 
 > **Check the engine version first.** This skill is for UE 5.9. On UE 5.8 use the `unreal-5-8` skill: the Python tool, the capture tool and the helper scripts here do not work there.
 
-Unreal Engine ships an in-process MCP server (plugin `ModelContextProtocol`, shown as "Unreal MCP") that exposes editor toolsets to an agent. This skill is what three real projects paid for: a Unity harbor scene rebuilt in UE 5.8 over MCP; a small sports game taken on UE 5.9 from a greybox to a dressed, scored match with sound, a menu and HUD, pad and touch controls, and Mac, iPhone and web builds; and a runner made in five days for a game jam on 5.9, by several agent sessions at once while its owner played in the same editor, shipped as Mac, Windows, web and TestFlight builds. **It is the lessons layer, not Epic's reference.** When Epic's docs and this skill disagree on a tool's name or arguments, run `describe_tools` on the live server and believe that.
+Unreal Engine ships an in-process MCP server (plugin `ModelContextProtocol`, shown as "Unreal MCP") that exposes editor toolsets to an agent. This skill is what four real projects paid for: a Unity harbor scene rebuilt in UE 5.8 over MCP; a small sports game taken on UE 5.9 from a greybox to a dressed, scored match with sound, a menu and HUD, pad and touch controls, and Mac, iPhone and web builds; a runner made in five days for a game jam on 5.9, by several agent sessions at once while its owner played in the same editor, shipped as Mac, Windows, web and TestFlight builds; and a stylized 3D gardening game taken through look-dev, `SingleLayerWater`, live 3D `SceneCaptureComponent2D` portraits, 5x3 UI atlases, procedural levels and packaged Mac / mobile-fallback checks. **It is the lessons layer, not Epic's reference.** When Epic's docs and this skill disagree on a tool's name or arguments, run `describe_tools` on the live server and believe that.
 
 ## Where to look
 
@@ -242,6 +242,14 @@ Steps, numbers and traps: `references/packaging.md`, `references/ios.md`, `refer
 ❌ **Reading triangle counts off an imported mesh.** Meshes arrive as Nanite; the count is the simplified fallback. Count in the authoring tool.
 
 ❌ **Setting emission on an imported glTF material.** It read back as set and changed nothing on screen. Swap in a project material.
+
+❌ **Sampling post-process `SceneTexture`s with raw `TexCoord[0]`.** Under a `USceneCaptureComponent2D` sharing pooled RDG targets, raw UVs squash into the top-left corner and flood padding with `#FF00FF`. Use `GetDefaultSceneTextureUV()` and `ClampSceneTextureUV()`.
+
+❌ **Omitting `-package` on Mac `BuildCookRun`, or passing `-SkipCookingEditorContent`.** Without `-package`, `.pak` stays outside `.app` and stamps a Zen streaming overlay badge (`zenstreaming=1`); `-SkipCookingEditorContent` breaks UE 5.9's built-in `Landmass` cook.
+
+❌ **Comparing `get_editor_property(...)` structs across ticks, or passing positional `(R, G, B, A)` to `unreal.Color`.** Property structs return live mutable references (unpack to plain floats first); `unreal.Color` positional order is `(B, G, R, A)`.
+
+❌ **Recreating `MaterialParameterCollection` parameters from scratch in Python.** Regenerating `FGuid`s breaks shader cook across branches (`CollectionParameter has invalid parameter None`). Preserve existing `FGuid`s.
 
 ❌ **Mixing clips from two sources unmeasured.** A preset run clip held the hips 36 cm from where the scripted clips put them. Read bone positions per clip first.
 

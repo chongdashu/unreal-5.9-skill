@@ -29,6 +29,7 @@ python3 scripts/uemcp.py call EditorToolset.StaticMeshToolset.ImportFile \
 - **Replacing a mesh marks the open level dirty.** Nothing in the level changed, but the next quit would ask to save it. `LevelEditorSubsystem.load_level(path, unsaved_changes_policy=LevelEditorUnsavedChangesPolicy.DISCARD)` put it back; it refuses, returning False, while PIE runs.
 
 - **A glTF re-import puts the importer's settings back.** Texture filtering and mipmaps return to their defaults and Nanite is switched on again on every mesh, so an import script must set them again after each run, not once by hand.
+- **Match re-imported static-mesh material slots by `imported_material_slot_name`, never by index.** When a re-imported `.glb` changes material slot count (for example removing a sub-material), UE Interchange preserves legacy slot names/indices and leaves trailing or shifted slots unbound or swapped. Iterate `static_materials` and bind overrides by `entry.imported_material_slot_name` (2026-12-02).
 - **A batch import with `replace_existing` rewrites every asset it touches, changed or not.** A UI import of 57 PNGs, 2 of them new, left all 57 `.uasset` files modified in version control though 55 sources were unchanged (5.9, 2026-11-13). Import only new or changed files, or restore the untouched ones from version control before committing.
 
 ## 3. Sockets and attaching
@@ -52,6 +53,7 @@ python3 scripts/uemcp.py call EditorToolset.StaticMeshToolset.ImportFile \
 ## 5. Sky
 
 - `VolumetricCloud` uses `/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst`; duplicate it into the project and set `Cloud_GlobalCoverage`, `Cloud_GlobalDensity` (scalars) on the copy. Its wind is the vector `Layout_WindControls`, default (1, 1, 0.5, 0.333).
+- **Custom sky dome materials need `is_sky = True` and a `RealTimeReflectionCapture` branch.** Setting `is_sky = True` stops exponential height fog from washing the dome out, and placing horizon clouds low (`elev = 0.008..0.11`) keeps them visible on ground-level sightlines. However, an unlit saturated sky dome with `is_sky = True` feeds its HDR emissive palette straight into `SkyLight->bRealTimeCapture` (multiplying by SkyLight intensity and causing neon shimmer on `SingleLayerWater` where SSR rays miss). Setting `bVisibleInRealTimeSkyCaptures = false` instead prints an on-screen UE 5.9 warning and falls back to raw `USkyAtmosphere` (`~8×` brighter, blowing out PIE to `meanRGB ~ 216`). Branch inside the dome's HLSL on `if (ResolvedView.RealTimeReflectionCapture > 0.5f)` to return a calm neutral gradient for reflections; static-camera water frame-diff dropped from `4.19` to `1.18` with zero warning and matching PIE/packaged exposure (2026-12-01).
 
 ## 6. Props that carry game state
 
@@ -91,3 +93,17 @@ Run on 5.9.0 on a Mac, 12 November 2026, while lighting a night street and a fil
 - **Check every new light by switching it off in a capture.** Both faults above were found only because switching the lights off changed nothing. Overhead spots hung inside their own lamp housings, with shadows on, lit nothing until moved below the housing (10.1 m against the housing's lowest point at 10.35 m).
 - **Budget dynamic lights by a window around the player.** Lights more than about 24 m behind or 56 m ahead off, shadows only from 7 m behind to 24 m ahead, and no more than about 22 lit at once kept a street of lanterns and work lights playable. The saving was not measured.
 - **Hardware ray tracing and hit lighting for Lumen's reflections made no visible difference** on wet paving in four captures, so they were left off (from the record).
+
+## 10. Shaders, `SingleLayerWater`, MPCs and usage flags
+
+Run on 5.9.0 on a Mac, November–December 2026, across stylized PBR materials, `SingleLayerWater`, camera cutaway dissolves and packaged Mac cooks.
+
+- **Preserve `FGuid`s when editing a `MaterialParameterCollection` from Python.** Rebuilding an MPC's parameter array from scratch regenerates every parameter's `FGuid`; if another branch or untouched MPC asset is merged or reverted, materials referencing it fail cook on Metal SM5/SM6 with `CollectionParameter has invalid parameter None`. Update existing entries in place, and pass scalar `0.0` in `Lerp` B when mixing `float4` MPC colors (2026-11-27).
+- **Never sample post-process `SceneTexture`s with raw `TexCoord[0]`.** When a `USceneCaptureComponent2D` shares pooled RDG render targets while a post-process material samples `PPI_PostProcessInput0`, `PPI_SceneDepth` or `PPI_WorldNormal` with raw `0..1` `TexCoord[0]`, UE 5.9 squashes the image into the top-left corner and fills padding with neon magenta `#FF00FF`. Use `GetDefaultSceneTextureUV()`, `GetSceneTextureBufferSize()` and `ClampSceneTextureUV()` (2026-12-01).
+- **`SingleLayerWater` authoring order and grazing stability.** Create and wire `MaterialExpressionSingleLayerWaterMaterialOutput` **before** setting `shading_model = MSM_SINGLE_LAYER_WATER` in Python, or shader compilation logs a missing-output warning (2026-11-30). Low roughness (`0.024`) and high specular (`0.72`) cause grazing-angle Lumen shimmer; moderate roughness (`~0.072`), restrained specular (`~0.48`) and checking submerged actor contrast against Beer-Lambert absorption stabilized reflections (`frame-diff 4.19 -> 1.18`, 2026-12-01).
+- **Compensate for glTF's UV `V`-flip on directional shaders and painted cylinders.** Blender `v = 1` (top) maps to UE `UV.y = 0`; use `vDown = 1.0 - UV.y` so waterfalls flow downward and top-rim glazes sit on the top lip (2026-11-26, 2026-12-01).
+- **Usage flags, shadows and translucency sorting:**
+  - Set both `used_with_nanite = True` and `used_with_static_lighting = True` on custom Python-built materials applied to static meshes (`0` packaged Nanite warnings, 2026-12-01).
+  - Do not spawn modular meshes via `UInstancedStaticMeshComponent` when they share master materials lacking `bUsedWithInstancedStaticMeshes`: `-game` draws checkerboard `WorldGridMaterial` on every instance (2026-11-30).
+  - Wrap opacity-mask camera-cutaway dissolves in `MaterialExpressionShadowReplace` (`ShadowPassSwitch`) so dissolved canopies still cast solid sun shadows, and zero the cutaway MPC weight in `EndPlay` so menus and labs never inherit dissolved trees (2026-11-30).
+  - Set `TranslucentSortPriority` explicitly (`10` for water surface ripples, `12` for sparkles) so translucent water does not swallow surface VFX, and orient billboarded VFX with `MakeFromZY(ToCam, -Up)` (2026-11-26).

@@ -41,6 +41,19 @@ r.SkinCache.CompileShaders=True
 
 - **The editor rewrites `DefaultEngine.ini`** with an Android file-server section (including a generated token) on every launch until the `AndroidFileServer` plugin is disabled in the `.uproject`.
 
+- **Disable `Fab` in the `.uproject` if startup aborts on a plugin version mismatch.** On the launcher's 5.9.0, an out-of-date `Fab` plugin (`BuildId 60738873 != 60351404`) aborted startup until `{ "Name": "Fab", "Enabled": false }` was added alongside `AndroidFileServer` (2026-11-26).
+
+- **Virtual Shadow Map coarse-page overflow.** Large non-Nanite foliage or terrain meshes (spanning ~80 m) overflow VSM's default coarse-page marking queue and stamp a red banner on screen. Keep architectural stone on Nanite, disable shadows on flat water/ground leaves, and add both lines to `DefaultEngine.ini`:
+
+```ini
+r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0
+r.Shadow.Virtual.AllowScreenOverflowMessages=0
+```
+
+  The banner cvar is **plural** (`AllowScreenOverflowMessages`, verified in `VirtualShadowMapCacheManager.cpp`): singular `AllowScreenOverflowMessage` silently does nothing (2026-12-01).
+
+- **Runtime JSON files loaded from `Content/` need UFS staging.** `DirectoriesToAlwaysCook` cooks `.uasset`s; plain JSON files (look presets, level specs) read at run time also need `+DirectoriesToAlwaysStageAsUFS=(Path="<Game>/Look")` under `[/Script/UnrealEd.ProjectPackagingSettings]` in `DefaultGame.ini` (2026-11-30).
+
 - **Keep the agent plugins out of a packaged game.** They have Runtime modules; `packaging.md` has the `.uproject` setting, and `web.md` why a web cook needs them switched off altogether.
 
 ## 2. Launch timings and the log

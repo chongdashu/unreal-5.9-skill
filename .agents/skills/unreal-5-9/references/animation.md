@@ -54,6 +54,9 @@ The owner called them "phantom hits": the ball turned around some way from the p
 - **Hold the mover still during the swing.** The largest single error was the character still walking for the 0.13 s of the wind-up: up to 60 cm. Holding its own movement and applying only a planned step halved the gap at once.
 - **Blend clips to the ball's height.** Three versions of a swing (paddle face at 25, 56 and 109 cm), mixed two at a time by weight in the animation proxy, reach any height between.
 - **Carry the ball the last few centimetres** with a visual offset that grows through the wind-up, leaving the simulated ball untouched.
+- **Account for Blender-to-UE yaw sign inversion and avoid stacking spine + head + pawn yaw.** Because glTF maps Blender `+Y` to UE `-Y`, un-inverted C++ additive yaw subtracts from clip sweep arcs; stacking spine twist (`±44°`) + head yaw (`±24°`) + pawn mesh yaw (`±34°`) compounded past `100°` of frantic head whip until head yaw was counter-stabilized (`~±8°`) against spine twist (2026-11-30).
+- **Gate melee/tool hits from the attached tool-tip socket, not an oversized hip cone.** Clearing targets within a `235–296 cm` hip cone made items vanish before the tool visually arrived (`50–82 cm` ahead); transforming the tip offset through the attached tool component synced visual contact with gameplay clearance (2026-12-01).
+- **Toggle skeletal mesh visibility independently of socketed tools with `bPropagateToChildren=false`.** Plain `SetVisibility(false)` hides held props attached to hand sockets too (2026-11-26).
 
 ## 5. What the rig allows
 

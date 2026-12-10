@@ -27,6 +27,7 @@ The owner is one of the users. In a second game (12 to 17 November 2026) the own
 
 - **An editor with no window is a second editor nobody can mistake for the first.** Run on 5.9.0 on a Mac, 12 November 2026, from a worktree, to re-import two characters with the editor's own import tool while the owner and another session used the main editor.
   - `( exec -a MyGamePolishEditor ".../UnrealEditor.app/Contents/MacOS/UnrealEditor" /abs/copy/MyGame.uproject -RenderOffScreen -nosplash -unattended -nosound -ModelContextProtocolPort=18464 -abslog=/abs/log & )`, the client pointed at it with `UE_MCP_URL`. Nothing appeared on screen, `info` named the worktree's project, the import ran and saved, and `QUIT_EDITOR` closed it.
+  - **Guard every MCP script with a project-root check.** Running plain `open -a` while `main`'s editor held port 8000 foregrounded `main` instead of the worktree, and an import script silently overwrote 9 `.uasset` files in `main`. Check `unreal.Paths.project_dir()` (or `uemcp.py info`) against the expected checkout before mutating assets, and resolve all script output paths from `Path(__file__)`, never hardcoded worktree paths (2026-12-01).
   - For the first half minute every tool call came back "Not run: the Unreal Editor is running a slow task": ask again every few seconds until the script runs.
   - `-game` runs from the editor binary match the main checkout's `pgrep` for "the editor" too; none was killed here, but giving them their own `argv[0]` the same way costs nothing.
 
@@ -36,6 +37,7 @@ A level with unsaved changes blocks the next `load_level`, and a temporary actor
 
 - **Files on disk are the build.** A full build compiles every file in the module folder, another session's untracked files included. Compile-check your own file alone first, or build a copy in a scratch folder: `drivable-game.md`, section 5.
 - **One relaunch can carry several sessions' C++.** Say "compiles as it stands" before someone else relaunches.
+- **Prevent numbered hot-reload dylibs when another editor is open on macOS.** Passing `-NoHotReload` (or `-NoHotReloadFromIDE`) alongside clearing `Binaries/Mac` forces `Build.sh` to update the canonical `libUnrealEditor-<Project>.dylib` and `UnrealEditor.modules` instead of writing an unreferenced `-000N.dylib` (2026-11-26).
 - **Only one Unreal Build Tool runs per engine install.** `Build.sh ... -waitmutex` waits for it; `RunUAT.sh BuildCookRun` does not. A package started while another session's editor build held the lock failed at once with `ConflictingInstance` in the UBT log, which AutomationTool reported as `ExitCode=10 (Error_SDKNotFound)`. Retry after a minute rather than chasing the SDK.
 
 ## 3. A worktree for platform work

@@ -4,7 +4,7 @@
 
 ### Field lessons for building and shipping an Unreal Engine 5.9 game with a coding agent.
 
-An **Agent Skill** in the open `SKILL.md` format, laid out for **Claude Code** (`.claude/skills`) and for **Codex** and other agents that read `.agents/skills`. It was written while Claude Fable 5.2 took a small sports game from a greybox to Mac, iPhone and web builds over Unreal's built-in MCP server, and it grew while Claude Fable 5.2 made a second game, **One More Take**, for a game jam and packaged it for Windows and Mac.
+An **Agent Skill** in the open `SKILL.md` format, laid out for **Claude Code** (`.claude/skills`) and for **Codex** and other agents that read `.agents/skills`. It was written while Claude Fable 5.2 took a small sports game from a greybox to Mac, iPhone and web builds over Unreal's built-in MCP server, and it grew while Claude Fable 5.2 made a second game, **One More Take**, for a game jam and packaged it for Windows and Mac. Gemini 4 Neon in Antigravity then used it for two more: **Sweeper Keeper**, whose lessons are in this version, and **Six-Shot Sheriff**, built with it in three days and played in the browser.
 
 <br>
 
@@ -15,6 +15,8 @@ An **Agent Skill** in the open `SKILL.md` format, laid out for **Claude Code** (
 [**Install it**](#install-it) &nbsp;·&nbsp;
 [**▶ Play Rooftop Rally**](https://rooftop-rally.vercel.app) &nbsp;·&nbsp;
 [**▶ Play One More Take**](https://aioriented.itch.io/one-more-take) &nbsp;·&nbsp;
+[**▶ Play Sweeper Keeper**](https://opengame.io/g/uzjsyevp6q) &nbsp;·&nbsp;
+[**▶ Play Six-Shot Sheriff**](https://opengame.io/g/ng6mx6pxhb) &nbsp;·&nbsp;
 [**Learn to build games like this**](https://www.vibegamedev.com/?utm_source=github&utm_medium=readme_links&utm_campaign=unreal-5.9-skill)
 
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.9_Preview-0e1128?logo=unrealengine&logoColor=white)
@@ -122,7 +124,22 @@ In a few places the skill points to other skills: `unreal-5-8` for the older eng
 [Watch the gameplay](https://www.youtube.com/watch?v=DanGaf17XmI) &nbsp;·&nbsp;
 [Read the dev log](https://chongdashu.github.io/one-more-take-devlog/)
 
-Both games' console variables, classes and folders appear in the skill under stand-in names (`game.`, `MyGame`), so the lessons read the same for your project. This repository holds the skill only; neither game's source is here.
+### Sweeper Keeper
+
+**Sweeper Keeper** is a calm 3D game about a gardener's apprentice: sweep the ginkgo leaves, water the beds until the peonies bloom and refresh the koi pool. Gemini 4 Neon built it in Antigravity, and it plays in the browser. Its lessons are new in this version of the skill: a stylized look, water, live 3D portraits in the HUD, UI atlases, matching the packaged and mobile pictures to the editor, and Shipping builds for WebGPU.
+
+[Play it in your browser](https://opengame.io/g/uzjsyevp6q) &nbsp;·&nbsp;
+[Watch how it was made](https://www.youtube.com/watch?v=QgOX-7XbINQ) &nbsp;·&nbsp;
+[Read the dev log](https://chongdashu.github.io/sweeper-keeper-devlog/)
+
+### Six-Shot Sheriff
+
+**Six-Shot Sheriff** is a Wild West on-rails shooter: six stops down one dusty street, where a shot to the hat, the gun hand or a leg each does something different. Gemini 4 Neon built it in Antigravity in three days with this version of the skill, and it runs in the browser through WebGPU.
+
+[Play it in your browser](https://opengame.io/g/ng6mx6pxhb) &nbsp;·&nbsp;
+[Read the dev log](https://sixshotsheriff.com/devlog/)
+
+The games' console variables, classes and folders appear in the skill under stand-in names (`game.`, `MyGame`), so the lessons read the same for your project. This repository holds the skill only; none of the games' source is here.
 
 <div align="center">
 
